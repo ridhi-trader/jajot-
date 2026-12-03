@@ -16,11 +16,11 @@
       ph: '@handle',
     },
     instagram: {
-      text: 'Instagram: use the Connect Instagram (real) button for automatic posting.',
+      text: 'Instagram: use the Connect Instagram button for automatic posting.',
       ph: '@instagram_username',
     },
     facebook: {
-      text: 'Facebook: use the Connect Facebook Page (real) button for automatic posting to a business Page.',
+      text: 'Facebook: use the Connect Facebook Page button for automatic posting to a business Page.',
       ph: 'Your Facebook name',
     },
     threads: {
@@ -99,6 +99,7 @@
       b.type = 'button';
       b.className = 'primary';
       b.textContent = text;
+      b.dataset.b = text;
       box.appendChild(document.createTextNode(' '));
       box.appendChild(b);
       return b;

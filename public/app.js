@@ -365,8 +365,11 @@
   // ---------- admin ----------
   async function loadAdmin() {
     const rows = await api('/api/admin/clients');
-    $('ad-list').innerHTML = `<div class="row"><input id="nu-name" placeholder="Name"><input id="nu-email" type="email" placeholder="Email"><input id="nu-pass" placeholder="Temporary password (min 8)"><button id="nu-add" class="primary">Add user</button></div><div id="nu-msg" class="muted"></div><table><tr><th>Name</th><th>Email</th><th>Role</th><th>Accounts</th><th>Posts</th><th></th></tr>${rows
+    const accs = await api('/api/admin/accounts');
+    $('ad-list').innerHTML = `<table><tr><th>Name</th><th>Email</th><th>Role</th><th>Accounts</th><th>Posts</th><th></th></tr>${rows
       .map((r) => `<tr><td>${esc(r.name)}</td><td>${esc(r.email)}</td><td>${esc(r.role)}</td><td>${r.accounts}</td><td>${r.posts}</td><td>${r.role === 'admin' ? '' : `<button class="rp-btn" data-id="${r.id}" data-name="${esc(r.name || r.email)}">Reset password</button> <button class="rp-del" data-id="${r.id}" data-name="${esc(r.name || r.email)}">Delete</button>`}</td></tr>`)
+      .join('')}</table><h3>Connected accounts (${accs.length})</h3><table><tr><th>User</th><th>Platform</th><th>Account</th><th>Type</th></tr>${accs
+      .map((a) => `<tr><td>${esc(a.name || a.email)}</td><td>${esc(LABEL[a.platform] || a.platform)}</td><td>${esc(a.label)} ${esc(a.handle || '')}</td><td>${a.mode === 'live' ? 'Auto' : 'Manual'}</td></tr>`)
       .join('')}</table>`;
     document.querySelectorAll('.rp-btn').forEach((b) => {
       b.onclick = async () => {
@@ -395,21 +398,6 @@
         }
       };
     });
-    $('nu-add').onclick = async () => {
-      const msg = $('nu-msg');
-      msg.className = 'muted';
-      try {
-        await api('/api/admin/users', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: $('nu-name').value, email: $('nu-email').value, password: $('nu-pass').value }),
-        });
-        loadAdmin();
-      } catch (e) {
-        msg.className = 'err';
-        msg.textContent = e.message;
-      }
-    };
   }
 
   // ---------- boot ----------
@@ -417,6 +405,7 @@
     try {
       const me = await api('/api/me');
       state.me = me.user;
+      document.body.dataset.role = me.user.role;
       state.platforms = me.platforms;
       state.limits = me.limits;
       $('ac-platform').innerHTML = me.platforms.map((p) => `<option value="${p}">${esc(LABEL[p])}</option>`).join('');

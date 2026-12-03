@@ -1,0 +1,41 @@
+/* Professional theme. Only active when data-theme="pro"; other themes unchanged. */
+:root[data-theme="pro"] {
+  --bg:#f6f7f9; --bg2:#f6f7f9; --bg3:#f6f7f9; --card:#fff; --text:#111827; --muted:#6b7280; --line:#e5e7eb;
+  --accent:#2563eb; --accent2:#2563eb; --accent-text:#fff; --glow:rgba(37,99,235,.14);
+  --ok:#15803d; --bad:#b91c1c; --warn:#b45309;
+}
+[data-theme="pro"] body { background:var(--bg); font-weight:400; }
+[data-theme="pro"] #wallpaper { display:none !important; }
+[data-theme="pro"] :is(h1,h2)::before, [data-theme="pro"] h1::after, [data-theme="pro"] header>strong::before,
+[data-theme="pro"] button.nav::before, [data-theme="pro"] #c-send::before, [data-theme="pro"] .chip::before { content:none !important; }
+[data-theme="pro"] :is(h1, header>strong) { background:none; color:var(--text); -webkit-text-fill-color:currentColor; letter-spacing:-.02em; }
+[data-theme="pro"] .card { border-radius:12px; padding:24px; box-shadow:0 1px 3px rgba(17,24,39,.07); backdrop-filter:none; }
+[data-theme="pro"] :is(input,textarea,select,button,.chip) { border-radius:8px; }
+[data-theme="pro"] :is(button,.chip):hover { transform:none; box-shadow:none; }
+[data-theme="pro"] :is(button.primary,button.nav.active,button.tab.active,.chip.on) { background:var(--accent); box-shadow:none; }
+[data-theme="pro"] button.primary:hover { background:#1d4ed8; box-shadow:none; }
+[data-theme="pro"] #auth-form .primary { width:100%; margin-top:4px; }
+[data-theme="pro"] header { box-shadow:none; backdrop-filter:none; background:#fff; }
+[data-theme="pro"] button.nav { border-color:transparent; color:var(--muted); background:transparent; }
+[data-theme="pro"] button.nav.active { background:#eff6ff; color:var(--accent); }
+[data-theme="pro"] main { max-width:820px; padding-top:28px; }
+/* Connect buttons: even grid, white */
+[data-theme="pro"] #view-accounts .card>p:has(button.primary) { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:10px; }
+[data-theme="pro"] #view-accounts .card>p:has(button.primary).hidden { display:none; }
+[data-theme="pro"] #view-accounts .card>p button.primary { width:100%; height:100%; background:#fff; color:var(--text); border:1px solid var(--line); font-weight:600; }
+[data-theme="pro"] #view-accounts .card>p button.primary:hover { border-color:var(--accent); background:#eff6ff; }
+[data-theme="pro"] #theme-btn { background:#fff; border:1px solid var(--line); box-shadow:0 2px 8px rgba(17,24,39,.12); }
+
+/* all themes: phone width */
+input[type=radio], input[type=checkbox] { width:auto !important; }
+@media (max-width:520px){ nav{width:100%;} #view-accounts .row>*{min-width:100%;} }
+.row input[type=radio], .row input[type=checkbox] { flex:none; min-width:0; }
+#ad-list { overflow-x:auto; }
+@media (max-width:520px){
+  [data-theme="pro"] nav { gap:2px; flex-wrap:nowrap; }
+  [data-theme="pro"] button.nav { flex:1; padding:8px 2px; font-size:14px; }
+}
+
+/* owner-only connections (shared server keys / bot) */
+body:not([data-role="admin"]) [data-b$="Telegram"], body:not([data-role="admin"]) [data-b="Connect Website"],
+body:not([data-role="admin"]) #ac-platform :is(option[value="telegram"], option[value="website"]) { display:none !important; }

@@ -4,6 +4,7 @@
   'use strict';
 
   var THEMES = {
+    pro:      { name: 'Pro',      icon: '💼', c: ['#2563eb', '#111827', '#f6f7f9'], emoji: ['✨'] },
     candy:    { name: 'Candy',    icon: '🍬', c: ['#8b5cf6', '#ec4899', '#fdf2f8'], emoji: ['🌸', '✨', '💌', '📣', '⭐', '🦋', '☁️', '💖'] },
     ocean:    { name: 'Ocean',    icon: '🌊', c: ['#0ea5e9', '#14b8a6', '#e0f7ff'], emoji: ['🐚', '🐠', '🐳', '🌊', '💧', '⭐', '🫧', '🪸'] },
     forest:   { name: 'Forest',   icon: '🌿', c: ['#16a34a', '#ca8a04', '#ecfce5'], emoji: ['🌿', '🍃', '🦋', '🐞', '🌼', '🍄', '🐝', '🌳'] },
@@ -75,7 +76,7 @@
   function merge(a, b) { var o = {}, k; for (k in a) o[k] = a[k]; for (k in (b || {})) o[k] = b[k]; return o; }
   function rand(a, b) { return a + Math.random() * (b - a); }
   function osTheme() {
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'candy';
+    return 'pro';
   }
   function userPick() { var t = lsGet('sh_pick', ''); return THEMES[t] ? t : ''; }
   function themeFor(s) {
