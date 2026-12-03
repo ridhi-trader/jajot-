@@ -76,25 +76,31 @@ function adminOnly(req, res, next) {
   next();
 }
 
+// Max 5 new accounts per hour from one IP.
+const signups = new Map();
+
 app.post('/api/signup', (req, res) => {
+  const recent = (signups.get(req.ip) || []).filter((t) => Date.now() - t < 3600000);
+  if (recent.length >= 5) return res.status(429).json({ error: 'Too many sign-ups. Try again later.' });
   const { email, password, name } = req.body || {};
   if (!email || !/^\S+@\S+\.\S+$/.test(email)) return res.status(400).json({ error: 'Valid email needed' });
   if (!password || password.length < 8) return res.status(400).json({ error: 'Password min 8 chars' });
   if (db.prepare('SELECT 1 FROM users WHERE email=?').get(email.toLowerCase())) {
     return res.status(409).json({ error: 'Email already used' });
   }
-  // First user ever becomes admin (the owner). After that sign-up is closed unless ALLOW_SIGNUP=1.
+  // First user ever becomes admin (the owner). Sign-up is open unless ALLOW_SIGNUP=0.
   const isFirst = db.prepare('SELECT COUNT(*) c FROM users').get().c === 0;
   if (isFirst && process.env.ADMIN_EMAIL && email.toLowerCase() !== process.env.ADMIN_EMAIL.toLowerCase()) {
     return res.status(403).json({ error: 'This email is not allowed to create the first account' });
   }
-  if (!isFirst && process.env.ALLOW_SIGNUP !== '1') {
-    return res.status(403).json({ error: 'Sign-up is closed. Ask the admin to create your account.' });
+  if (!isFirst && process.env.ALLOW_SIGNUP === '0') {
+    return res.status(403).json({ error: 'Sign-up is closed.' });
   }
   const info = db
     .prepare('INSERT INTO users (email, password_hash, name, role) VALUES (?,?,?,?)')
     .run(email.toLowerCase(), bcrypt.hashSync(password, 10), name || '', isFirst ? 'admin' : 'client');
   const user = { id: info.lastInsertRowid, role: isFirst ? 'admin' : 'client' };
+  signups.set(req.ip, [...recent, Date.now()]);
   issueToken(res, user);
   res.json({ ok: true });
 });
@@ -149,9 +155,13 @@ app.get('/api/accounts', auth, (req, res) => {
   res.json(rows);
 });
 
+// These use one shared server key or bot, so only the owner may add them.
+const OWNER_ONLY = ['website', 'telegram'];
+
 app.post('/api/accounts', auth, (req, res) => {
   const { platform, label, handle } = req.body || {};
   if (!PLATFORMS.includes(platform)) return res.status(400).json({ error: 'Unknown platform' });
+  if (OWNER_ONLY.includes(platform) && req.user.role !== 'admin') return res.status(403).json({ error: 'Not available for your account yet' });
   if (!label || !label.trim()) return res.status(400).json({ error: 'Label needed' });
   const info = db
     .prepare("INSERT INTO accounts (user_id, platform, label, handle, mode) VALUES (?,?,?,?, 'demo')")
@@ -304,6 +314,14 @@ app.get('/api/admin/clients', auth, adminOnly, (req, res) => {
     )
     .all();
   res.json(rows);
+});
+
+// Every connected account across users, for the owner. No tokens are selected.
+app.get('/api/admin/accounts', auth, adminOnly, (req, res) => {
+  res.json(db.prepare(
+    `SELECT a.id, a.platform, a.label, a.handle, a.mode, a.created_at, u.name, u.email
+     FROM accounts a JOIN users u ON u.id=a.user_id ORDER BY u.id, a.platform, a.id`
+  ).all());
 });
 
 app.post('/api/admin/users', auth, adminOnly, (req, res) => {

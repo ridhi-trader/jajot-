@@ -1,6 +1,6 @@
 // Admin-controlled look of the app (theme, font, floating emoji, texts).
 // Public read: GET /api/site-settings   Admin write: PUT /api/admin/site-settings
-const THEMES = ['candy', 'ocean', 'forest', 'sunset', 'sweet', 'night', 'rose', 'mint', 'lavender', 'gold', 'neon', 'coffee'];
+const THEMES = ['pro', 'candy', 'ocean', 'forest', 'sunset', 'sweet', 'night', 'rose', 'mint', 'lavender', 'gold', 'neon', 'coffee'];
 const FONTS = ['quicksand', 'poppins', 'nunito', 'fredoka', 'baloo2', 'comfortaa', 'caveat', 'playfair', 'inter'];
 
 const pick = (v, list, d) => (list.includes(v) ? v : d);

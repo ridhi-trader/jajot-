@@ -63,6 +63,7 @@ module.exports = function mount(app, { auth, db, jwt, JWT_SECRET }) {
 
   // ---- Telegram one-tap connect ----
   app.get('/api/telegram/link', auth, async (req, res) => {
+    if (req.user.role !== 'admin') return res.status(403).json({ error: 'Telegram is not available for your account yet' });
     if (!tg.configured()) return res.status(400).json({ error: 'Telegram bot is not configured' });
     try {
       const b = await bot();
@@ -73,6 +74,7 @@ module.exports = function mount(app, { auth, db, jwt, JWT_SECRET }) {
   });
 
   app.post('/api/telegram/scan', auth, async (req, res) => {
+    if (req.user.role !== 'admin') return res.status(403).json({ error: 'Telegram is not available for your account yet' });
     if (!tg.configured()) return res.status(400).json({ error: 'Telegram bot is not configured' });
     try {
       const me = await bot();

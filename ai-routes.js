@@ -213,7 +213,7 @@ async function generate(system, user) {
     if (out && out.text) return out;
     last = out;
   }
-  if (last && isKeyBad(last)) return { error: 'AI key is not valid. Ask the admin to check it.' };
+  if (last && isKeyBad(last)) return { error: 'AI key is not valid.' };
   if (last && last.status === 429) return { error: 'AI free limit reached for now. Try again in a minute.' };
   return { error: 'AI is busy right now. Press the button once more.' };
 }
@@ -224,7 +224,7 @@ module.exports = function mount(app, { auth }) {
   app.get('/api/ai/status', auth, (req, res) => res.json({ enabled: enabled() }));
 
   app.post('/api/ai/write', auth, async (req, res) => {
-    if (!enabled()) return res.status(400).json({ error: 'AI is not set up yet. Ask the admin to add the AI key.' });
+    if (!enabled()) return res.status(400).json({ error: 'AI is not set up yet.' });
     if (limited(req.user.id)) return res.status(429).json({ error: 'Too many AI requests this hour. Try again later.' });
     const { mode, idea, text, tone, lang } = req.body || {};
     const t = TONES[tone] || TONES.professional;
@@ -258,7 +258,7 @@ module.exports = function mount(app, { auth }) {
 
   // Related topic ideas from the user's recent post topics.
   app.post('/api/ai/suggest', auth, async (req, res) => {
-    if (!enabled()) return res.status(400).json({ error: 'AI is not set up yet. Ask the admin to add the AI key.' });
+    if (!enabled()) return res.status(400).json({ error: 'AI is not set up yet.' });
     if (limited(req.user.id)) return res.status(429).json({ error: 'Too many AI requests this hour. Try again later.' });
     const { topics, lang } = req.body || {};
     const l = LANGS[lang] || LANGS.hinglish;
