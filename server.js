@@ -138,6 +138,22 @@ app.post('/api/password', auth, (req, res) => {
   res.json({ ok: true });
 });
 
+// Self-service account deletion (required by Meta, Google and app stores).
+app.post('/api/me/delete', auth, (req, res) => {
+  const { password } = req.body || {};
+  if (req.user.role === 'admin') return res.status(403).json({ error: 'The owner account cannot be deleted here.' });
+  const u = db.prepare('SELECT * FROM users WHERE id=?').get(req.user.id);
+  if (!u || !bcrypt.compareSync(password || '', u.password_hash)) return res.status(401).json({ error: 'Password is wrong' });
+  // Remove uploaded media of this user's posts, then the user (posts, accounts and targets cascade).
+  const media = db.prepare('SELECT media_path FROM posts WHERE user_id=? AND media_path IS NOT NULL').all(u.id);
+  for (const m of media) {
+    try { fs.unlinkSync(path.join(UPLOAD_DIR, path.basename(m.media_path))); } catch {}
+  }
+  db.prepare('DELETE FROM users WHERE id=?').run(u.id);
+  res.clearCookie('token');
+  res.json({ ok: true });
+});
+
 app.post('/api/logout', (req, res) => {
   res.clearCookie('token');
   res.json({ ok: true });
