@@ -74,6 +74,37 @@
     }
   };
 
+  // Delete my account (not shown for the owner account)
+  function addDeleteAccountButton() {
+    const view = $('view-accounts');
+    if (!view || $('del-account') || document.body.dataset.role === 'admin') return;
+    const box = document.createElement('div');
+    box.style.cssText = 'margin:24px 0 8px;text-align:center';
+    const b = document.createElement('button');
+    b.id = 'del-account';
+    b.textContent = 'Delete my account and data';
+    b.style.cssText = 'background:none;border:1px solid #c0392b;color:#c0392b;border-radius:10px;padding:8px 14px;cursor:pointer';
+    b.onclick = async () => {
+      if (!confirm('This permanently deletes your account, connected accounts and posts. This cannot be undone. Continue?')) return;
+      const password = prompt('Type your password to confirm');
+      if (!password) return;
+      try {
+        await api('/api/me/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password }),
+        });
+        alert('Your account and data were deleted.');
+        location.reload();
+      } catch (e) {
+        alert(e.message);
+      }
+    };
+    box.appendChild(b);
+    view.appendChild(box);
+  }
+  setInterval(addDeleteAccountButton, 1500);
+
   $('logout').onclick = async () => {
     await api('/api/logout', { method: 'POST' });
     location.reload();
